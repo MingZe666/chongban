@@ -1,0 +1,266 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  pets      Pet[]
+}
+
+model Pet {
+  id        String   @id @default(uuid())
+  name      String
+  breed     String?
+  birthday  DateTime?
+  gender    String?
+  weight    Float? // Current weight
+  
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id])
+
+  vaccineRecords      VaccineRecord[]
+  dewormingRecords    DewormingRecord[]
+  checkupRecords      CheckupRecord[]
+  medicationReminders MedicationReminder[]
+  physiologicalLogs   PhysiologicalLog[]
+  medicalDocuments    MedicalDocument[]
+  feedingPlans        FeedingPlan[]
+  mealRecords         MealRecord[]
+  waterIntakes        WaterIntake[]
+  allergies           PetAllergy[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VaccineRecord {
+  id          String   @id @default(uuid())
+  petId       String
+  vaccineName String
+  lastDate    DateTime
+  nextDate    DateTime?
+  notes       String?
+
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([petId])
+}
+
+model DewormingRecord {
+  id         String   @id @default(uuid())
+  petId      String
+  category   String
+  doneAt     DateTime
+  nextDueAt  DateTime?
+  notes      String?
+
+  pet        Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([petId])
+}
+
+model CheckupRecord {
+  id          String   @id @default(uuid())
+  petId       String
+  checkupDate DateTime
+  hospital    String?
+  diagnosis   String?
+  weight      Float?
+  notes       String?
+
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([petId])
+}
+
+model MedicationReminder {
+  id           String   @id @default(uuid())
+  petId         String
+  medication    String
+  dosage        String?
+  frequency     String
+  startDate     DateTime
+  endDate       DateTime?
+  reminderTime  String?
+  isActive      Boolean  @default(true)
+  notes         String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([petId])
+  @@index([isActive])
+}
+
+model PhysiologicalLog {
+  id           String   @id @default(uuid())
+  petId         String
+  type          String
+  color         String?
+  shape         String?
+  bristolScore  Int?
+  photoUrl      String?
+  occurredAt    DateTime
+  notes         String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([petId])
+  @@index([occurredAt])
+}
+
+model MedicalDocument {
+  id          String   @id @default(uuid())
+  petId       String
+  category    String
+  title       String
+  fileUrl     String
+  ocrText     String?
+  takenAt     DateTime?
+  notes       String?
+
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([petId])
+  @@index([category])
+}
+
+model PetFood {
+  id              String   @id @default(uuid())
+  brand           String
+  productName      String
+  barcode         String?  @unique
+  category        String
+  kcalPer100g     Float
+  proteinPercent  Float?
+  fatPercent      Float?
+  fiberPercent    Float?
+  moisturePercent Float?
+  ingredients     String?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  feedingPlans    FeedingPlan[]
+  mealRecords     MealRecord[]
+}
+
+model NutritionStandard {
+  id          String   @id @default(uuid())
+  species     String
+  lifeStage   String
+  activity    String
+  derFactor   Float
+  note        String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([species, lifeStage, activity])
+}
+
+model FeedingPlan {
+  id            String   @id @default(uuid())
+  petId          String
+  mode          String
+  targetKcal    Float
+  foodId        String?
+  dailyGram     Float?
+  snackRatio    Float    @default(0.1)
+  startDate     DateTime
+  endDate       DateTime?
+  note          String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  food          PetFood? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([petId])
+  @@index([foodId])
+}
+
+model MealRecord {
+  id            String   @id @default(uuid())
+  petId          String
+  foodId        String?
+  name          String
+  amountGram    Float
+  kcal          Float
+  isSnack       Boolean  @default(false)
+  eatenAt       DateTime
+  note          String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  food          PetFood? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([petId])
+  @@index([foodId])
+  @@index([eatenAt])
+}
+
+model WaterIntake {
+  id            String   @id @default(uuid())
+  petId          String
+  amountMl      Float
+  source        String
+  recordedAt    DateTime
+  note          String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([petId])
+  @@index([recordedAt])
+}
+
+model PetAllergy {
+  id            String   @id @default(uuid())
+  petId          String
+  ingredient    String
+  severity      String?
+  note          String?
+
+  pet           Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([petId, ingredient])
+  @@index([petId])
+}

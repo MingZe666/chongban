@@ -1,0 +1,483 @@
+{
+	"info": {
+		"name": "Chongban Backend API",
+		"_postman_id": "7f0b8d70-9b7f-4f49-8f0b-7ce65e2d7d42",
+		"description": "可导入 Apifox 的后端接口清单（Postman Collection v2.1）",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:3000" },
+		{ "key": "token", "value": "" },
+		{ "key": "petId", "value": "" },
+		{ "key": "vaccineId", "value": "" },
+		{ "key": "dewormingId", "value": "" },
+		{ "key": "checkupId", "value": "" },
+		{ "key": "medicationId", "value": "" },
+		{ "key": "physLogId", "value": "" },
+		{ "key": "planId", "value": "" },
+		{ "key": "mealId", "value": "" },
+		{ "key": "barcode", "value": "3017620422003" }
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{ "key": "token", "value": "{{token}}", "type": "string" }
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const token = pm.environment.get('token');",
+					"const url = pm.request.url.toString();",
+					"const isAuthApi = url.includes('/auth/login') || url.includes('/auth/register');",
+					"if (!isAuthApi && token) {",
+					"  pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${token}` });",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "GET /",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": "{{baseUrl}}/"
+					}
+				}
+			]
+		},
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "POST /auth/register",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/register"
+					}
+				},
+				{
+					"name": "POST /auth/login",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/login"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"let data = {};",
+									"try { data = pm.response.json(); } catch (e) {}",
+									"const token = data.access_token || data.token || '';",
+									"if (token) {",
+									"  pm.environment.set('token', token);",
+									"  console.log('token 已更新');",
+									"} else {",
+									"  console.warn('未从响应中提取到 token');",
+									"}"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Pets",
+			"item": [
+				{
+					"name": "POST /pets",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"团团\",\n  \"breed\": \"英短\",\n  \"birthday\": \"2024-01-01\",\n  \"gender\": \"female\",\n  \"weight\": 4.8\n}"
+						},
+						"url": "{{baseUrl}}/pets"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"let data = {};",
+									"try { data = pm.response.json(); } catch (e) {}",
+									"const petId = data.id || (data.data && data.data.id) || '';",
+									"if (petId) {",
+									"  pm.environment.set('petId', petId);",
+									"  console.log('petId 已更新: ' + petId);",
+									"} else {",
+									"  console.warn('未从响应中提取到 petId');",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /pets",
+					"request": { "method": "GET", "url": "{{baseUrl}}/pets" }
+				},
+				{
+					"name": "GET /pets/:id",
+					"request": { "method": "GET", "url": "{{baseUrl}}/pets/{{petId}}" }
+				},
+				{
+					"name": "PATCH /pets/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"weight\": 5.0\n}"
+						},
+						"url": "{{baseUrl}}/pets/{{petId}}"
+					}
+				},
+				{
+					"name": "DELETE /pets/:id",
+					"request": { "method": "DELETE", "url": "{{baseUrl}}/pets/{{petId}}" }
+				}
+			]
+		},
+		{
+			"name": "Files",
+			"item": [
+				{
+					"name": "POST /files/upload",
+					"request": {
+						"method": "POST",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "C:/path/to/your/image.jpg"
+								}
+							]
+						},
+						"url": "{{baseUrl}}/files/upload"
+					}
+				}
+			]
+		},
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "GET /health/:petId",
+					"request": { "method": "GET", "url": "{{baseUrl}}/health/{{petId}}" }
+				},
+				{
+					"name": "POST /health/:petId/vaccines",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"vaccineName\": \"三联\",\n  \"lastDate\": \"2026-02-01\",\n  \"nextDate\": \"2026-03-01\",\n  \"notes\": \"首次加强\"\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/vaccines"
+					}
+				},
+				{
+					"name": "PATCH /health/vaccines/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"notes\": \"状态稳定\"\n}" },
+						"url": "{{baseUrl}}/health/vaccines/{{vaccineId}}"
+					}
+				},
+				{
+					"name": "POST /health/:petId/dewormings",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"category\": \"体外\",\n  \"doneAt\": \"2026-02-10\",\n  \"nextDueAt\": \"2026-03-10\"\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/dewormings"
+					}
+				},
+				{
+					"name": "PATCH /health/dewormings/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"notes\": \"使用滴剂\"\n}" },
+						"url": "{{baseUrl}}/health/dewormings/{{dewormingId}}"
+					}
+				},
+				{
+					"name": "POST /health/:petId/checkups",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"checkupDate\": \"2026-02-12\",\n  \"hospital\": \"宠物医院A\",\n  \"diagnosis\": \"常规体检\",\n  \"weight\": 4.9\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/checkups"
+					}
+				},
+				{
+					"name": "PATCH /health/checkups/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"notes\": \"状态良好\"\n}" },
+						"url": "{{baseUrl}}/health/checkups/{{checkupId}}"
+					}
+				},
+				{
+					"name": "GET /health/:petId/medications",
+					"request": { "method": "GET", "url": "{{baseUrl}}/health/{{petId}}/medications" }
+				},
+				{
+					"name": "POST /health/:petId/medications",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"medication\": \"益生菌\",\n  \"dosage\": \"1包\",\n  \"frequency\": \"daily\",\n  \"startDate\": \"2026-02-13\",\n  \"endDate\": \"2026-02-20\",\n  \"reminderTime\": \"09:00\"\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/medications"
+					}
+				},
+				{
+					"name": "PATCH /health/medications/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"isActive\": true\n}" },
+						"url": "{{baseUrl}}/health/medications/{{medicationId}}"
+					}
+				},
+				{
+					"name": "GET /health/:petId/physiological-logs",
+					"request": { "method": "GET", "url": "{{baseUrl}}/health/{{petId}}/physiological-logs" }
+				},
+				{
+					"name": "POST /health/:petId/physiological-logs",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"type\": \"stool\",\n  \"color\": \"brown\",\n  \"shape\": \"soft\",\n  \"bristolScore\": 6,\n  \"occurredAt\": \"2026-02-13T08:00:00.000Z\"\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/physiological-logs"
+					}
+				},
+				{
+					"name": "PATCH /health/physiological-logs/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"notes\": \"轻微肠胃不适\"\n}" },
+						"url": "{{baseUrl}}/health/physiological-logs/{{physLogId}}"
+					}
+				},
+				{
+					"name": "GET /health/:petId/documents",
+					"request": { "method": "GET", "url": "{{baseUrl}}/health/{{petId}}/documents" }
+				},
+				{
+					"name": "POST /health/:petId/documents",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"category\": \"lab\",\n  \"title\": \"血常规\",\n  \"fileUrl\": \"/uploads/report.jpg\",\n  \"ocrText\": \"WBC 9.8\"\n}" },
+						"url": "{{baseUrl}}/health/{{petId}}/documents"
+					}
+				},
+				{
+					"name": "GET /health/:petId/report?days=30",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/health/{{petId}}/report?days=30",
+							"host": ["{{baseUrl}}"],
+							"path": ["health", "{{petId}}", "report"],
+							"query": [{ "key": "days", "value": "30" }]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Smart Feeding",
+			"item": [
+				{
+					"name": "POST /smart-feeding/:petId/calories/calculate",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"activityLevel\": \"normal\",\n  \"neutered\": true\n}" },
+						"url": "{{baseUrl}}/smart-feeding/{{petId}}/calories/calculate"
+					}
+				},
+				{
+					"name": "GET /smart-feeding/:petId/plans",
+					"request": { "method": "GET", "url": "{{baseUrl}}/smart-feeding/{{petId}}/plans" }
+				},
+				{
+					"name": "POST /smart-feeding/:petId/plans",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"mode\": \"commercial\",\n  \"targetKcal\": 280,\n  \"dailyGram\": 80,\n  \"snackRatio\": 0.1,\n  \"startDate\": \"2026-02-13\"\n}" },
+						"url": "{{baseUrl}}/smart-feeding/{{petId}}/plans"
+					}
+				},
+				{
+					"name": "PATCH /smart-feeding/plans/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"targetKcal\": 300\n}" },
+						"url": "{{baseUrl}}/smart-feeding/plans/{{planId}}"
+					}
+				},
+				{
+					"name": "DELETE /smart-feeding/plans/:id",
+					"request": { "method": "DELETE", "url": "{{baseUrl}}/smart-feeding/plans/{{planId}}" }
+				},
+				{
+					"name": "GET /smart-feeding/:petId/meals",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/smart-feeding/{{petId}}/meals?date=2026-02-13",
+							"host": ["{{baseUrl}}"],
+							"path": ["smart-feeding", "{{petId}}", "meals"],
+							"query": [{ "key": "date", "value": "2026-02-13" }]
+						}
+					}
+				},
+				{
+					"name": "POST /smart-feeding/:petId/meals",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"name\": \"罐头\",\n  \"amountGram\": 85,\n  \"kcal\": 120,\n  \"isSnack\": false,\n  \"eatenAt\": \"2026-02-13T12:00:00.000Z\"\n}" },
+						"url": "{{baseUrl}}/smart-feeding/{{petId}}/meals"
+					}
+				},
+				{
+					"name": "PATCH /smart-feeding/meals/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"kcal\": 130\n}" },
+						"url": "{{baseUrl}}/smart-feeding/meals/{{mealId}}"
+					}
+				},
+				{
+					"name": "DELETE /smart-feeding/meals/:id",
+					"request": { "method": "DELETE", "url": "{{baseUrl}}/smart-feeding/meals/{{mealId}}" }
+				},
+				{
+					"name": "GET /smart-feeding/:petId/meals/summary",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/smart-feeding/{{petId}}/meals/summary?date=2026-02-13",
+							"host": ["{{baseUrl}}"],
+							"path": ["smart-feeding", "{{petId}}", "meals", "summary"],
+							"query": [{ "key": "date", "value": "2026-02-13" }]
+						}
+					}
+				},
+				{
+					"name": "GET /smart-feeding/foods/barcode/:barcode",
+					"request": { "method": "GET", "url": "{{baseUrl}}/smart-feeding/foods/barcode/{{barcode}}" }
+				},
+				{
+					"name": "GET /smart-feeding/:petId/water-intakes",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/smart-feeding/{{petId}}/water-intakes?date=2026-02-13",
+							"host": ["{{baseUrl}}"],
+							"path": ["smart-feeding", "{{petId}}", "water-intakes"],
+							"query": [{ "key": "date", "value": "2026-02-13" }]
+						}
+					}
+				},
+				{
+					"name": "POST /smart-feeding/:petId/water-intakes",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"amountMl\": 300,\n  \"source\": \"bowl\",\n  \"recordedAt\": \"2026-02-13T10:00:00.000Z\"\n}" },
+						"url": "{{baseUrl}}/smart-feeding/{{petId}}/water-intakes"
+					}
+				},
+				{
+					"name": "GET /smart-feeding/:petId/allergies",
+					"request": { "method": "GET", "url": "{{baseUrl}}/smart-feeding/{{petId}}/allergies" }
+				},
+				{
+					"name": "POST /smart-feeding/:petId/allergies",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"ingredient\": \"鸡肉\",\n  \"severity\": \"high\"\n}" },
+						"url": "{{baseUrl}}/smart-feeding/{{petId}}/allergies"
+					}
+				}
+			]
+		},
+		{
+			"name": "AI Symptom",
+			"item": [
+				{
+					"name": "GET /ai-symptom/start",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": "{{baseUrl}}/ai-symptom/start"
+					}
+				},
+				{
+					"name": "POST /ai-symptom/answer",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"nodeId\": \"start\",\n  \"answer\": \"yes\"\n}" },
+						"url": "{{baseUrl}}/ai-symptom/answer"
+					}
+				}
+			]
+		},
+		{
+			"name": "Hardware",
+			"item": [
+				{
+					"name": "POST /hardware/bind",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"provider\": \"mock-cloud\",\n  \"petId\": \"{{petId}}\",\n  \"deviceCode\": \"DEV001\"\n}" },
+						"url": "{{baseUrl}}/hardware/bind"
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,1 @@
+{"version":3,"file":"mock-cloud.adapter.js","sourceRoot":"","sources":["../../../src/hardware/mock-cloud.adapter.ts"],"names":[],"mappings":";;;AAMA,MAAa,gBAAgB;IAClB,YAAY,GAAG,YAAY,CAAC;IAErC,KAAK,CAAC,UAAU,CAAC,OAA0B;QACzC,OAAO;YACL,QAAQ,EAAE,IAAI,CAAC,YAAY;YAC3B,QAAQ,EAAE,QAAQ,OAAO,CAAC,UAAU,EAAE;YACtC,MAAM,EAAE,OAAO;YACf,OAAO,EAAE,kDAAkD;SAC5D,CAAC;IACJ,CAAC;CACF;AAXD,4CAWC"}

@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "id": "start",
+      "question": "是否出现持续呕吐（24小时内≥3次）？",
+      "yes": "vomit-severe",
+      "no": "diarrhea-check"
+    },
+    {
+      "id": "vomit-severe",
+      "question": "是否伴随精神萎靡或无法进水？",
+      "yes": "urgent",
+      "no": "observe-vomit"
+    },
+    {
+      "id": "diarrhea-check",
+      "question": "是否出现软便/腹泻超过48小时？",
+      "yes": "clinic-soon",
+      "no": "mild"
+    }
+  ],
+  "results": {
+    "urgent": {
+      "level": "high",
+      "advice": "疑似急症，请立即线下就医。"
+    },
+    "observe-vomit": {
+      "level": "medium",
+      "advice": "建议短时禁食并补水，若持续恶化请就医。"
+    },
+    "clinic-soon": {
+      "level": "medium",
+      "advice": "建议24小时内预约兽医检查。"
+    },
+    "mild": {
+      "level": "low",
+      "advice": "当前可居家观察，保持饮水和清淡饮食。"
+    }
+  }
+}

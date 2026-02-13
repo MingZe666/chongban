@@ -1,0 +1,26 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.HardwareService = void 0;
+const common_1 = require("@nestjs/common");
+const mock_cloud_adapter_1 = require("./mock-cloud.adapter");
+let HardwareService = class HardwareService {
+    adapters = [new mock_cloud_adapter_1.MockCloudAdapter()];
+    async bindDevice(provider, payload) {
+        const adapter = this.adapters.find((item) => item.providerName === provider);
+        if (!adapter) {
+            throw new common_1.NotFoundException(`Unsupported provider: ${provider}`);
+        }
+        return adapter.bindDevice(payload);
+    }
+};
+exports.HardwareService = HardwareService;
+exports.HardwareService = HardwareService = __decorate([
+    (0, common_1.Injectable)()
+], HardwareService);
+//# sourceMappingURL=hardware.service.js.map
