@@ -26,7 +26,13 @@ exports.AuthModule = AuthModule = __decorate([
             jwt_1.JwtModule.registerAsync({
                 imports: [config_1.ConfigModule],
                 useFactory: async (configService) => ({
-                    secret: configService.get('JWT_SECRET'),
+                    secret: (() => {
+                        const secret = configService.get('JWT_SECRET');
+                        if (!secret || !secret.trim()) {
+                            throw new Error('缺少 JWT_SECRET，请在 apps/backend/.env 中配置该变量');
+                        }
+                        return secret;
+                    })(),
                     signOptions: { expiresIn: '60m' },
                 }),
                 inject: [config_1.ConfigService],

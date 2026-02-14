@@ -5,6 +5,9 @@ export declare class SmartFeedingController {
     calculate(petId: string, req: any, body?: {
         activityLevel?: 'low' | 'normal' | 'high';
         neutered?: boolean;
+        mealCount?: 2 | 3;
+        foodKcalPer100g?: number;
+        mode?: 'commercial' | 'homemade';
     }): Promise<{
         petId: string;
         petName: string;
@@ -14,6 +17,11 @@ export declare class SmartFeedingController {
         factor: number;
         activityLevel: "low" | "normal" | "high";
         neutered: boolean;
+        mode: "commercial" | "homemade";
+        mealCount: number;
+        foodKcalPer100g: number;
+        dailyTotalGram: number;
+        perMealGrams: number[];
     }>;
     listPlans(petId: string, req: any): Promise<({
         food: {
@@ -212,7 +220,7 @@ export declare class SmartFeedingController {
             ingredients: string | null;
         };
     }>;
-    listWaterIntakes(petId: string, req: any, date?: string): Promise<{
+    listWaterIntakes(petId: string, req: any, date?: string, startDate?: string, endDate?: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -228,6 +236,16 @@ export declare class SmartFeedingController {
         recordedAt: string;
         note?: string;
     }): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        petId: string;
+        note: string | null;
+        amountMl: number;
+        source: string;
+        recordedAt: Date;
+    }>;
+    deleteWaterIntake(id: string, req: any): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;

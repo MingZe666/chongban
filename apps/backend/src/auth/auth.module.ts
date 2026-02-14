@@ -14,7 +14,13 @@ import { JwtStrategy } from './jwt.strategy';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET'),
+        secret: (() => {
+          const secret = configService.get<string>('JWT_SECRET');
+          if (!secret || !secret.trim()) {
+            throw new Error('缺少 JWT_SECRET，请在 apps/backend/.env 中配置该变量');
+          }
+          return secret;
+        })(),
         signOptions: { expiresIn: '60m' },
       }),
       inject: [ConfigService],

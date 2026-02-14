@@ -22,7 +22,14 @@ export class SmartFeedingController {
   calculate(
     @Param('petId') petId: string,
     @Request() req: any,
-    @Body() body?: { activityLevel?: 'low' | 'normal' | 'high'; neutered?: boolean },
+    @Body()
+    body?: {
+      activityLevel?: 'low' | 'normal' | 'high';
+      neutered?: boolean;
+      mealCount?: 2 | 3;
+      foodKcalPer100g?: number;
+      mode?: 'commercial' | 'homemade';
+    },
   ) {
     return this.smartFeedingService.calculateDailyCalories(petId, req.user.userId, body);
   }
@@ -143,8 +150,14 @@ export class SmartFeedingController {
     @Param('petId') petId: string,
     @Request() req: any,
     @Query('date') date?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ) {
-    return this.smartFeedingService.listWaterIntakes(petId, req.user.userId, date);
+    return this.smartFeedingService.listWaterIntakes(petId, req.user.userId, {
+      date,
+      startDate,
+      endDate,
+    });
   }
 
   @Post(':petId/water-intakes')
@@ -154,6 +167,11 @@ export class SmartFeedingController {
     @Body() body: { amountMl: number; source: string; recordedAt: string; note?: string },
   ) {
     return this.smartFeedingService.createWaterIntake(petId, req.user.userId, body);
+  }
+
+  @Delete('water-intakes/:id')
+  deleteWaterIntake(@Param('id') id: string, @Request() req: any) {
+    return this.smartFeedingService.deleteWaterIntake(id, req.user.userId);
   }
 
   @Get(':petId/allergies')

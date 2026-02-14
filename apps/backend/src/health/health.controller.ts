@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -133,8 +134,18 @@ export class HealthController {
   }
 
   @Get(':petId/physiological-logs')
-  listPhysiologicalLogs(@Param('petId') petId: string, @Request() req: any) {
-    return this.healthService.listPhysiologicalLogs(petId, req.user.userId);
+  listPhysiologicalLogs(
+    @Param('petId') petId: string,
+    @Request() req: any,
+    @Query('date') date?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.healthService.listPhysiologicalLogs(petId, req.user.userId, {
+      date,
+      startDate,
+      endDate,
+    });
   }
 
   @Post(':petId/physiological-logs')
@@ -171,6 +182,11 @@ export class HealthController {
     },
   ) {
     return this.healthService.updatePhysiologicalLog(id, req.user.userId, body);
+  }
+
+  @Delete('physiological-logs/:id')
+  deletePhysiologicalLog(@Param('id') id: string, @Request() req: any) {
+    return this.healthService.deletePhysiologicalLog(id, req.user.userId);
   }
 
   @Get(':petId/documents')

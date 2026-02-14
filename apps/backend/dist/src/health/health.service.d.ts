@@ -95,7 +95,11 @@ export declare class HealthService {
         reminderTime: string | null;
         isActive: boolean;
     }>;
-    listPhysiologicalLogs(petId: string, userId: string): Promise<{
+    listPhysiologicalLogs(petId: string, userId: string, query?: {
+        date?: string;
+        startDate?: string;
+        endDate?: string;
+    }): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -138,6 +142,19 @@ export declare class HealthService {
         occurredAt?: string;
         notes?: string;
     }): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        petId: string;
+        notes: string | null;
+        type: string;
+        color: string | null;
+        shape: string | null;
+        bristolScore: number | null;
+        photoUrl: string | null;
+        occurredAt: Date;
+    }>;
+    deletePhysiologicalLog(id: string, userId: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;

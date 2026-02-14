@@ -23,13 +23,15 @@ const health_module_1 = require("./health/health.module");
 const smart_feeding_module_1 = require("./smart-feeding/smart-feeding.module");
 const ai_symptom_module_1 = require("./ai-symptom/ai-symptom.module");
 const hardware_module_1 = require("./hardware/hardware.module");
+const analytics_module_1 = require("./analytics/analytics.module");
+const env_validation_1 = require("./config/env.validation");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            config_1.ConfigModule.forRoot({ isGlobal: true }),
+            config_1.ConfigModule.forRoot({ isGlobal: true, validate: env_validation_1.validateEnv }),
             schedule_1.ScheduleModule.forRoot(),
             serve_static_1.ServeStaticModule.forRoot({
                 rootPath: (0, path_1.join)(process.cwd(), 'uploads'),
@@ -44,6 +46,7 @@ exports.AppModule = AppModule = __decorate([
             smart_feeding_module_1.SmartFeedingModule,
             ai_symptom_module_1.AiSymptomModule,
             hardware_module_1.HardwareModule,
+            analytics_module_1.AnalyticsModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

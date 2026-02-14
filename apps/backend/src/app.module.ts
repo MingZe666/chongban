@@ -14,10 +14,12 @@ import { HealthModule } from './health/health.module';
 import { SmartFeedingModule } from './smart-feeding/smart-feeding.module';
 import { AiSymptomModule } from './ai-symptom/ai-symptom.module';
 import { HardwareModule } from './hardware/hardware.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { validateEnv } from './config/env.validation';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ScheduleModule.forRoot(),
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
@@ -32,6 +34,7 @@ import { HardwareModule } from './hardware/hardware.module';
     SmartFeedingModule,
     AiSymptomModule,
     HardwareModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -8,6 +8,9 @@ export declare class SmartFeedingService {
     calculateDailyCalories(petId: string, userId: string, options?: {
         activityLevel?: ActivityLevel;
         neutered?: boolean;
+        mealCount?: 2 | 3;
+        foodKcalPer100g?: number;
+        mode?: 'commercial' | 'homemade';
     }): Promise<{
         petId: string;
         petName: string;
@@ -17,6 +20,11 @@ export declare class SmartFeedingService {
         factor: number;
         activityLevel: ActivityLevel;
         neutered: boolean;
+        mode: "commercial" | "homemade";
+        mealCount: number;
+        foodKcalPer100g: number;
+        dailyTotalGram: number;
+        perMealGrams: number[];
     }>;
     private getAllergyWarning;
     createFeedingPlan(petId: string, userId: string, data: {
@@ -231,7 +239,11 @@ export declare class SmartFeedingService {
         source: string;
         recordedAt: Date;
     }>;
-    listWaterIntakes(petId: string, userId: string, date?: string): Promise<{
+    listWaterIntakes(petId: string, userId: string, query?: {
+        date?: string;
+        startDate?: string;
+        endDate?: string;
+    }): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -241,6 +253,16 @@ export declare class SmartFeedingService {
         source: string;
         recordedAt: Date;
     }[]>;
+    deleteWaterIntake(id: string, userId: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        petId: string;
+        note: string | null;
+        amountMl: number;
+        source: string;
+        recordedAt: Date;
+    }>;
     addAllergy(petId: string, userId: string, data: {
         ingredient: string;
         severity?: string;

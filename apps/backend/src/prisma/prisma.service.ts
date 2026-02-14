@@ -13,7 +13,7 @@ export class PrismaService
   constructor() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
-      throw new Error('DATABASE_URL is not set');
+      throw new Error('缺少 DATABASE_URL，请在 apps/backend/.env 中配置数据库连接');
     }
 
     const pool = new Pool({ connectionString });

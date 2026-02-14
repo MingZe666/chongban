@@ -30,7 +30,13 @@ export class SmartFeedingService {
   async calculateDailyCalories(
     petId: string,
     userId: string,
-    options?: { activityLevel?: ActivityLevel; neutered?: boolean },
+    options?: {
+      activityLevel?: ActivityLevel;
+      neutered?: boolean;
+      mealCount?: 2 | 3;
+      foodKcalPer100g?: number;
+      mode?: 'commercial' | 'homemade';
+    },
   ) {
     await this.assertPetOwnership(petId, userId);
 
@@ -51,6 +57,11 @@ export class SmartFeedingService {
     const activity = options?.activityLevel || 'normal';
     const factor = this.getDerFactor(activity, options?.neutered);
     const der = rer * factor;
+    const mode = options?.mode || 'commercial';
+    const mealCount = options?.mealCount === 3 ? 3 : 2;
+    const foodKcalPer100g = options?.foodKcalPer100g && options.foodKcalPer100g > 0 ? options.foodKcalPer100g : 360;
+    const dailyTotalGram = (der / foodKcalPer100g) * 100;
+    const perMealGram = dailyTotalGram / mealCount;
 
     return {
       petId: pet.id,
@@ -61,6 +72,11 @@ export class SmartFeedingService {
       factor,
       activityLevel: activity,
       neutered: options?.neutered ?? false,
+      mode,
+      mealCount,
+      foodKcalPer100g,
+      dailyTotalGram: Number(dailyTotalGram.toFixed(2)),
+      perMealGrams: Array.from({ length: mealCount }, () => Number(perMealGram.toFixed(2))),
     };
   }
 
@@ -370,13 +386,28 @@ export class SmartFeedingService {
     });
   }
 
-  async listWaterIntakes(petId: string, userId: string, date?: string) {
+  async listWaterIntakes(
+    petId: string,
+    userId: string,
+    query?: { date?: string; startDate?: string; endDate?: string },
+  ) {
     await this.assertPetOwnership(petId, userId);
 
     let where: any = { petId };
-    if (date) {
-      const start = new Date(date);
-      const end = new Date(date);
+    if (query?.startDate && query?.endDate) {
+      const start = new Date(query.startDate);
+      const end = new Date(query.endDate);
+      end.setDate(end.getDate() + 1);
+      where = {
+        ...where,
+        recordedAt: {
+          gte: start,
+          lt: end,
+        },
+      };
+    } else if (query?.date) {
+      const start = new Date(query.date);
+      const end = new Date(query.date);
       end.setDate(end.getDate() + 1);
       where = {
         ...where,
@@ -391,6 +422,13 @@ export class SmartFeedingService {
       where,
       orderBy: { recordedAt: 'desc' },
     });
+  }
+
+  async deleteWaterIntake(id: string, userId: string) {
+    const record = await this.prisma.waterIntake.findUnique({ where: { id } });
+    if (!record) throw new NotFoundException('Water intake not found');
+    await this.assertPetOwnership(record.petId, userId);
+    return this.prisma.waterIntake.delete({ where: { id } });
   }
 
   async addAllergy(

@@ -54,11 +54,18 @@ let SmartFeedingController = class SmartFeedingController {
     barcode(barcode) {
         return this.smartFeedingService.lookupFoodByBarcode(barcode);
     }
-    listWaterIntakes(petId, req, date) {
-        return this.smartFeedingService.listWaterIntakes(petId, req.user.userId, date);
+    listWaterIntakes(petId, req, date, startDate, endDate) {
+        return this.smartFeedingService.listWaterIntakes(petId, req.user.userId, {
+            date,
+            startDate,
+            endDate,
+        });
     }
     createWaterIntake(petId, req, body) {
         return this.smartFeedingService.createWaterIntake(petId, req.user.userId, body);
+    }
+    deleteWaterIntake(id, req) {
+        return this.smartFeedingService.deleteWaterIntake(id, req.user.userId);
     }
     listAllergies(petId, req) {
         return this.smartFeedingService.listAllergies(petId, req.user.userId);
@@ -167,8 +174,10 @@ __decorate([
     __param(0, (0, common_1.Param)('petId')),
     __param(1, (0, common_1.Request)()),
     __param(2, (0, common_1.Query)('date')),
+    __param(3, (0, common_1.Query)('startDate')),
+    __param(4, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:paramtypes", [String, Object, String, String, String]),
     __metadata("design:returntype", void 0)
 ], SmartFeedingController.prototype, "listWaterIntakes", null);
 __decorate([
@@ -180,6 +189,14 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], SmartFeedingController.prototype, "createWaterIntake", null);
+__decorate([
+    (0, common_1.Delete)('water-intakes/:id'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], SmartFeedingController.prototype, "deleteWaterIntake", null);
 __decorate([
     (0, common_1.Get)(':petId/allergies'),
     __param(0, (0, common_1.Param)('petId')),

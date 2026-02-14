@@ -51,14 +51,21 @@ let HealthController = class HealthController {
     updateMedication(id, req, body) {
         return this.healthService.updateMedicationReminder(id, req.user.userId, body);
     }
-    listPhysiologicalLogs(petId, req) {
-        return this.healthService.listPhysiologicalLogs(petId, req.user.userId);
+    listPhysiologicalLogs(petId, req, date, startDate, endDate) {
+        return this.healthService.listPhysiologicalLogs(petId, req.user.userId, {
+            date,
+            startDate,
+            endDate,
+        });
     }
     createPhysiologicalLog(petId, req, body) {
         return this.healthService.createPhysiologicalLog(petId, req.user.userId, body);
     }
     updatePhysiologicalLog(id, req, body) {
         return this.healthService.updatePhysiologicalLog(id, req.user.userId, body);
+    }
+    deletePhysiologicalLog(id, req) {
+        return this.healthService.deletePhysiologicalLog(id, req.user.userId);
     }
     listDocuments(petId, req) {
         return this.healthService.listMedicalDocuments(petId, req.user.userId);
@@ -163,8 +170,11 @@ __decorate([
     (0, common_1.Get)(':petId/physiological-logs'),
     __param(0, (0, common_1.Param)('petId')),
     __param(1, (0, common_1.Request)()),
+    __param(2, (0, common_1.Query)('date')),
+    __param(3, (0, common_1.Query)('startDate')),
+    __param(4, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, String, String, String]),
     __metadata("design:returntype", void 0)
 ], HealthController.prototype, "listPhysiologicalLogs", null);
 __decorate([
@@ -185,6 +195,14 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], HealthController.prototype, "updatePhysiologicalLog", null);
+__decorate([
+    (0, common_1.Delete)('physiological-logs/:id'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], HealthController.prototype, "deletePhysiologicalLog", null);
 __decorate([
     (0, common_1.Get)(':petId/documents'),
     __param(0, (0, common_1.Param)('petId')),

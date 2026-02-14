@@ -188,7 +188,7 @@ export declare class HealthController {
         reminderTime: string | null;
         isActive: boolean;
     }>;
-    listPhysiologicalLogs(petId: string, req: any): Promise<{
+    listPhysiologicalLogs(petId: string, req: any, date?: string, startDate?: string, endDate?: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -231,6 +231,19 @@ export declare class HealthController {
         occurredAt?: string;
         notes?: string;
     }): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        petId: string;
+        notes: string | null;
+        type: string;
+        color: string | null;
+        shape: string | null;
+        bristolScore: number | null;
+        photoUrl: string | null;
+        occurredAt: Date;
+    }>;
+    deletePhysiologicalLog(id: string, req: any): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;

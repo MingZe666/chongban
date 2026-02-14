@@ -127,10 +127,35 @@ let HealthService = class HealthService {
             },
         });
     }
-    async listPhysiologicalLogs(petId, userId) {
+    async listPhysiologicalLogs(petId, userId, query) {
         await this.assertPetOwnership(petId, userId);
+        let where = { petId };
+        if (query?.startDate && query?.endDate) {
+            const start = new Date(query.startDate);
+            const end = new Date(query.endDate);
+            end.setDate(end.getDate() + 1);
+            where = {
+                ...where,
+                occurredAt: {
+                    gte: start,
+                    lt: end,
+                },
+            };
+        }
+        else if (query?.date) {
+            const start = new Date(query.date);
+            const end = new Date(query.date);
+            end.setDate(end.getDate() + 1);
+            where = {
+                ...where,
+                occurredAt: {
+                    gte: start,
+                    lt: end,
+                },
+            };
+        }
         return this.prisma.physiologicalLog.findMany({
-            where: { petId },
+            where,
             orderBy: { occurredAt: 'desc' },
         });
     }
@@ -166,6 +191,13 @@ let HealthService = class HealthService {
                 notes: data.notes,
             },
         });
+    }
+    async deletePhysiologicalLog(id, userId) {
+        const record = await this.prisma.physiologicalLog.findUnique({ where: { id } });
+        if (!record)
+            throw new common_1.NotFoundException('Physiological log not found');
+        await this.assertPetOwnership(record.petId, userId);
+        return this.prisma.physiologicalLog.delete({ where: { id } });
     }
     async listMedicalDocuments(petId, userId) {
         await this.assertPetOwnership(petId, userId);
